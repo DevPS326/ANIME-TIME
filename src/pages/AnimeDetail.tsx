@@ -4,7 +4,7 @@ import { ArrowLeft, Star, Calendar, Tv, Users, Play, ExternalLink } from "lucide
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Navbar from "@/components/Navbar";
 
 interface AnimeDetail {
@@ -207,20 +207,31 @@ const AnimeDetail = () => {
           {episodes.length > 0 && (
             <div className="mt-12 animate-slide-up">
               <h2 className="text-2xl font-bold mb-4">Episodes</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                {episodes.slice(0, 50).map((episode) => (
-                  <Card
-                    key={episode.mal_id}
-                    className="p-4 hover:bg-accent/20 cursor-pointer transition-all hover:scale-105 group"
-                    onClick={() => window.open(getHiAnimeSearchUrl(`${anime.title} episode ${episode.episode}`), '_blank')}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-semibold">EP {episode.episode}</span>
-                      <ExternalLink className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2">{episode.title}</p>
-                  </Card>
-                ))}
+              <div className="border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-24">Episode</TableHead>
+                      <TableHead>Title</TableHead>
+                      <TableHead className="w-24 text-right">Watch</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {episodes.map((episode) => (
+                      <TableRow 
+                        key={episode.mal_id}
+                        className="cursor-pointer hover:bg-accent/20 transition-colors"
+                        onClick={() => window.open(getHiAnimeSearchUrl(`${anime.title} episode ${episode.episode}`), '_blank')}
+                      >
+                        <TableCell className="font-semibold">EP {episode.episode}</TableCell>
+                        <TableCell className="text-muted-foreground">{episode.title || 'Episode ' + episode.episode}</TableCell>
+                        <TableCell className="text-right">
+                          <ExternalLink className="h-4 w-4 inline-block text-primary" />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </div>
             </div>
           )}
