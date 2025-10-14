@@ -50,13 +50,8 @@ const fetchAnimeEpisodes = async (id: string): Promise<Episode[]> => {
   return data.data || [];
 };
 
-const getHiAnimeUrl = (title: string, malId: number, episode?: number) => {
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  const baseUrl = `https://hianime.to/watch/${slug}-${malId}`;
-  if (episode) {
-    return `${baseUrl}?ep=${episode}`;
-  }
-  return baseUrl;
+const getHiAnimeSearchUrl = (title: string) => {
+  return `https://hianime.to/search?keyword=${encodeURIComponent(title)}`;
 };
 
 const AnimeDetail = () => {
@@ -195,7 +190,7 @@ const AnimeDetail = () => {
                   <Button 
                     size="lg" 
                     className="bg-gradient-hero text-primary-foreground shadow-glow-primary hover:shadow-glow-accent transition-shadow"
-                    onClick={() => window.open(getHiAnimeUrl(anime.title, anime.mal_id), '_blank')}
+                    onClick={() => window.open(getHiAnimeSearchUrl(anime.title), '_blank')}
                   >
                     <Play className="mr-2 h-5 w-5" />
                     Watch on HiAnime
@@ -217,7 +212,7 @@ const AnimeDetail = () => {
                   <Card
                     key={episode.mal_id}
                     className="p-4 hover:bg-accent/20 cursor-pointer transition-all hover:scale-105 group"
-                    onClick={() => window.open(getHiAnimeUrl(anime.title, anime.mal_id, parseInt(episode.episode)), '_blank')}
+                    onClick={() => window.open(getHiAnimeSearchUrl(`${anime.title} episode ${episode.episode}`), '_blank')}
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-semibold">EP {episode.episode}</span>
