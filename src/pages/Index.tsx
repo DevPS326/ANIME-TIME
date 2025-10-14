@@ -1,12 +1,109 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
+import AnimeCard from "@/components/AnimeCard";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+
+interface Anime {
+  mal_id: number;
+  title: string;
+  images: {
+    jpg: {
+      large_image_url: string;
+    };
+  };
+  score: number;
+  episodes?: number;
+  status?: string;
+}
+
+const fetchTopAnime = async (): Promise<Anime[]> => {
+  const response = await fetch("https://api.jikan.moe/v4/top/anime?limit=12");
+  if (!response.ok) throw new Error("Failed to fetch anime");
+  const data = await response.json();
+  return data.data;
+};
+
+const searchAnime = async (query: string): Promise<Anime[]> => {
+  if (!query) return [];
+  const response = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=12`);
+  if (!response.ok) throw new Error("Failed to search anime");
+  const data = await response.json();
+  return data.data;
+};
 
 const Index = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
+
+  const { data: topAnime, isLoading: isLoadingTop } = useQuery({
+    queryKey: ["topAnime"],
+    queryFn: fetchTopAnime,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const { data: searchResults, isLoading: isSearching } = useQuery({
+    queryKey: ["searchAnime", searchQuery],
+    queryFn: () => searchAnime(searchQuery),
+    enabled: searchQuery.length > 0,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+  };
+
+  const displayAnime = searchQuery ? searchResults : topAnime;
+  const isLoading = searchQuery ? isSearching : isLoadingTop;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Navbar onSearch={handleSearch} />
+      
+      {!searchQuery && <Hero />}
+      
+      <main className="container mx-auto px-4 py-12">
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold mb-2">
+            {searchQuery ? `Search Results for "${searchQuery}"` : "Top Anime"}
+          </h2>
+          <p className="text-muted-foreground">
+            {searchQuery ? "Find your next favorite" : "Most popular anime of all time"}
+          </p>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="aspect-[2/3] w-full rounded-lg" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            ))}
+          </div>
+        ) : displayAnime && displayAnime.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-fade-in">
+            {displayAnime.map((anime) => (
+              <AnimeCard
+                key={anime.mal_id}
+                id={anime.mal_id}
+                title={anime.title}
+                image={anime.images.jpg.large_image_url}
+                score={anime.score}
+                episodes={anime.episodes}
+                status={anime.status}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No anime found. Try a different search.</p>
+          </div>
+        )}
+      </main>
     </div>
   );
 };
