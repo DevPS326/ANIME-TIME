@@ -9,9 +9,10 @@ interface AnimeCardProps {
   score: number;
   episodes?: number;
   status?: string;
+  year?: number;
 }
 
-const AnimeCard = ({ id, title, image, score, episodes, status }: AnimeCardProps) => {
+const AnimeCard = ({ id, title, image, score, episodes, status, year }: AnimeCardProps) => {
   return (
     <Link to={`/anime/${id}`}>
       <Card className="group relative overflow-hidden bg-card border-border transition-all duration-300 hover:scale-105 hover:shadow-glow-primary cursor-pointer">
@@ -36,7 +37,7 @@ const AnimeCard = ({ id, title, image, score, episodes, status }: AnimeCardProps
           </h3>
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             {episodes && <span>{episodes} eps</span>}
-            {status && <span className="capitalize">{status}</span>}
+            {year && <span>{year}</span>}
           </div>
         </div>
       </Card>

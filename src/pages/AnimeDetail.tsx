@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Star, Calendar, Tv, Users, Play, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,7 @@ const getHiAnimeSearchUrl = (title: string) => {
 
 const AnimeDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   
   const { data: anime, isLoading } = useQuery({
     queryKey: ["anime", id],
@@ -69,10 +70,19 @@ const AnimeDetail = () => {
     enabled: !!id,
   });
 
+  const handleSearch = (query: string) => {
+    navigate(`/?search=${query}`);
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <Navbar onSearch={() => {}} />
+        <div className="container mx-auto px-4 py-4 flex justify-center">
+          <div className="h-36 w-36 text-primary">
+            <Logo />
+          </div>
+        </div>
+        <Navbar onSearch={handleSearch} />
         <div className="container mx-auto px-4 py-8">
           <Skeleton className="h-8 w-32 mb-8" />
           <div className="grid md:grid-cols-3 gap-8">
@@ -92,7 +102,10 @@ const AnimeDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar onSearch={() => {}} />
+      <div className="container mx-auto px-4 py-4 flex justify-center">
+        <img src="/favicon.ico" alt="AnimeTime Logo" className="h-36 w-36" />
+      </div>
+      <Navbar onSearch={handleSearch} />
       
       <div className="relative">
         {/* Background Banner */}

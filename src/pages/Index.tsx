@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
@@ -17,6 +18,7 @@ interface Anime {
   score: number;
   episodes?: number;
   status?: string;
+  year?: number;
 }
 
 const fetchTopAnime = async (): Promise<Anime[]> => {
@@ -35,7 +37,8 @@ const searchAnime = async (query: string): Promise<Anime[]> => {
 };
 
 const Index = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const { toast } = useToast();
 
   const { data: topAnime, isLoading: isLoadingTop } = useQuery({
@@ -53,6 +56,7 @@ const Index = () => {
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
+    setSearchParams({ search: query });
   };
 
   const displayAnime = searchQuery ? searchResults : topAnime;
@@ -60,6 +64,9 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-4 flex justify-center">
+        <img src="/favicon.ico" alt="AnimeTime Logo" className="h-36 w-36" />
+      </div>
       <Navbar onSearch={handleSearch} />
       
       {!searchQuery && <Hero />}
@@ -95,6 +102,7 @@ const Index = () => {
                 score={anime.score}
                 episodes={anime.episodes}
                 status={anime.status}
+                year={anime.year}
               />
             ))}
           </div>
