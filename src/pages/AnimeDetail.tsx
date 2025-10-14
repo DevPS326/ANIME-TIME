@@ -1,9 +1,10 @@
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Star, Calendar, Tv, Users } from "lucide-react";
+import { ArrowLeft, Star, Calendar, Tv, Users, Play, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import Navbar from "@/components/Navbar";
 
 interface AnimeDetail {
@@ -28,11 +29,33 @@ interface AnimeDetail {
   year?: number;
 }
 
+interface Episode {
+  mal_id: number;
+  title: string;
+  episode: string;
+  url: string;
+}
+
 const fetchAnimeDetail = async (id: string): Promise<AnimeDetail> => {
   const response = await fetch(`https://api.jikan.moe/v4/anime/${id}`);
   if (!response.ok) throw new Error("Failed to fetch anime details");
   const data = await response.json();
   return data.data;
+};
+
+const fetchAnimeEpisodes = async (id: string): Promise<Episode[]> => {
+  const response = await fetch(`https://api.jikan.moe/v4/anime/${id}/episodes`);
+  if (!response.ok) return [];
+  const data = await response.json();
+  return data.data || [];
+};
+
+const getHiAnimeUrl = (title: string, episode?: number) => {
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  if (episode) {
+    return `https://hianime.to/watch/${slug}-${episode}`;
+  }
+  return `https://hianime.to/search?keyword=${encodeURIComponent(title)}`;
 };
 
 const AnimeDetail = () => {
@@ -41,6 +64,12 @@ const AnimeDetail = () => {
   const { data: anime, isLoading } = useQuery({
     queryKey: ["anime", id],
     queryFn: () => fetchAnimeDetail(id!),
+    enabled: !!id,
+  });
+
+  const { data: episodes = [] } = useQuery({
+    queryKey: ["episodes", id],
+    queryFn: () => fetchAnimeEpisodes(id!),
     enabled: !!id,
   });
 
@@ -161,14 +190,44 @@ const AnimeDetail = () => {
                   )}
                 </div>
 
-                <div className="pt-4">
-                  <Button size="lg" className="bg-gradient-hero text-primary-foreground shadow-glow-primary hover:shadow-glow-accent transition-shadow">
+                <div className="pt-4 flex gap-3">
+                  <Button 
+                    size="lg" 
+                    className="bg-gradient-hero text-primary-foreground shadow-glow-primary hover:shadow-glow-accent transition-shadow"
+                    onClick={() => window.open(getHiAnimeUrl(anime.title), '_blank')}
+                  >
+                    <Play className="mr-2 h-5 w-5" />
+                    Watch on HiAnime
+                  </Button>
+                  <Button size="lg" variant="outline">
                     Add to Watchlist
                   </Button>
                 </div>
               </div>
             </div>
           </div>
+
+          {/* Episodes Section */}
+          {episodes.length > 0 && (
+            <div className="mt-12 animate-slide-up">
+              <h2 className="text-2xl font-bold mb-4">Episodes</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {episodes.slice(0, 50).map((episode) => (
+                  <Card
+                    key={episode.mal_id}
+                    className="p-4 hover:bg-accent/20 cursor-pointer transition-all hover:scale-105 group"
+                    onClick={() => window.open(getHiAnimeUrl(anime.title, parseInt(episode.episode)), '_blank')}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold">EP {episode.episode}</span>
+                      <ExternalLink className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                    <p className="text-sm text-muted-foreground line-clamp-2">{episode.title}</p>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
