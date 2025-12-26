@@ -8,32 +8,31 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 
 interface Anime {
-  mal_id: number;
-  title: string;
-  images: {
-    jpg: {
-      large_image_url: string;
-    };
+  id: string;
+  name: string;
+  poster: string;
+  duration: string;
+  type: string;
+  rating: string;
+  episodes: {
+    sub: number;
+    dub: number;
   };
-  score: number;
-  episodes?: number;
-  status?: string;
-  year?: number;
 }
 
 const fetchTopAnime = async (): Promise<Anime[]> => {
-  const response = await fetch("https://api.jikan.moe/v4/top/anime?limit=12");
+  const response = await fetch("http://localhost:3001/api/anime/search?query=");
   if (!response.ok) throw new Error("Failed to fetch anime");
   const data = await response.json();
-  return data.data;
+  return data.animes;
 };
 
 const searchAnime = async (query: string): Promise<Anime[]> => {
   if (!query) return [];
-  const response = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=12`);
+  const response = await fetch(`http://localhost:3001/api/anime/search?query=${encodeURIComponent(query)}`);
   if (!response.ok) throw new Error("Failed to search anime");
   const data = await response.json();
-  return data.data;
+  return data.animes;
 };
 
 const Index = () => {
@@ -95,14 +94,14 @@ const Index = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-fade-in">
             {displayAnime.map((anime) => (
               <AnimeCard
-                key={anime.mal_id}
-                id={anime.mal_id}
-                title={anime.title}
-                image={anime.images.jpg.large_image_url}
-                score={anime.score}
-                episodes={anime.episodes}
-                status={anime.status}
-                year={anime.year}
+                key={anime.id}
+                id={anime.id}
+                title={anime.name}
+                image={anime.poster}
+                score={0} // The new API does not provide a score
+                episodes={anime.episodes.sub}
+                status={anime.type}
+                year={0} // The new API does not provide a year
               />
             ))}
           </div>

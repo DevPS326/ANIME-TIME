@@ -1,73 +1,61 @@
-# Welcome to your Lovable project
+# Chronofa Stream
 
-## Project info
+This is a web application for streaming anime. It uses a React frontend and a Node.js backend to proxy video streams and avoid external redirects.
 
-**URL**: https://lovable.dev/projects/05de4a47-5aee-47bc-96a3-e6b90d2ac6a2
+## Development
 
-## How can I edit this code?
+To run the application in development mode, you will need to have Node.js and npm installed.
 
-There are several ways of editing your application.
+1.  **Clone the repository:**
 
-**Use Lovable**
+    ```bash
+    git clone <repository-url>
+    ```
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/05de4a47-5aee-47bc-96a3-e6b90d2ac6a2) and start prompting.
+2.  **Install dependencies:**
 
-Changes made via Lovable will be committed automatically to this repo.
+    ```bash
+    npm install
+    cd server
+    npm install
+    ```
 
-**Use your preferred IDE**
+3.  **Set up environment variables:**
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+    Create a `.env` file in the `server` directory and add the following:
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+    ```
+    PORT=3001
+    ANIWATCH_API_BASE=http://localhost:4000
+    ```
 
-Follow these steps:
+    You will need to run the `aniwatch-api` server separately on port 4000.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+4.  **Run the development servers:**
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+    ```bash
+    npm run dev
+    ```
 
-# Step 3: Install the necessary dependencies.
-npm i
+    This will start both the frontend and backend servers concurrently. The frontend will be available at `http://localhost:8080` and the backend at `http://localhost:3001`.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+## Troubleshooting
 
-**Edit a file directly in GitHub**
+*   **White screen on the frontend:**
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+    *   Check the browser's developer console for any error messages.
+    *   Make sure you have installed the dependencies for both the root and the `server` directory.
+    *   Make sure the backend server is running.
 
-**Use GitHub Codespaces**
+*   **m3u8 returns 403:**
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+    *   This means the `Referer` or `User-Agent` headers are not being correctly forwarded by the proxy. Check the `proxyService.ts` file to ensure the headers are being attached to the requests.
 
-## What technologies are used for this project?
+*   **CORS issues:**
 
-This project is built with:
+    *   Ensure the frontend is only making requests to the backend server, not directly to the `aniwatch-api`.
+    *   Make sure the `cors` middleware is correctly configured on the backend server.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+*   **Redirects reappear:**
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/05de4a47-5aee-47bc-96a3-e6b90d2ac6a2) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+    *   Search the codebase for any direct external anchors (`<a>` tags with `href` pointing to external sites) or iframes and remove them.

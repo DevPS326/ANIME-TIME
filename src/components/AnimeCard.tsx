@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface AnimeCardProps {
-  id: number;
+  id: string;
   title: string;
   image: string;
   score: number;

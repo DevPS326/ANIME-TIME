@@ -50,9 +50,7 @@ const fetchAnimeEpisodes = async (id: string): Promise<Episode[]> => {
   return data.data || [];
 };
 
-const getHiAnimeSearchUrl = (title: string) => {
-  return `https://hianime.to/search?keyword=${encodeURIComponent(title)}`;
-};
+
 
 const AnimeDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -78,9 +76,7 @@ const AnimeDetail = () => {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-4 flex justify-center">
-          <div className="h-36 w-36 text-primary">
-            <Logo />
-          </div>
+          <img src="/favicon.ico" alt="AnimeTime Logo" className="h-36 w-36" />
         </div>
         <Navbar onSearch={handleSearch} />
         <div className="container mx-auto px-4 py-8">
@@ -203,10 +199,10 @@ const AnimeDetail = () => {
                   <Button 
                     size="lg" 
                     className="bg-gradient-hero text-primary-foreground shadow-glow-primary hover:shadow-glow-accent transition-shadow"
-                    onClick={() => window.open(getHiAnimeSearchUrl(anime.title), '_blank')}
+                    onClick={() => navigate(`/player/${episodes[0]?.mal_id}`)}
                   >
                     <Play className="mr-2 h-5 w-5" />
-                    Watch on HiAnime
+                    Play
                   </Button>
                   <Button size="lg" variant="outline">
                     Add to Watchlist
@@ -234,7 +230,7 @@ const AnimeDetail = () => {
                       <TableRow 
                         key={episode.mal_id}
                         className="cursor-pointer hover:bg-accent/20 transition-colors"
-                        onClick={() => window.open(getHiAnimeSearchUrl(`${anime.title} episode ${episode.episode}`), '_blank')}
+                        onClick={() => navigate(`/player/${episode.mal_id}`)}
                       >
                         <TableCell className="font-semibold">EP {episode.episode}</TableCell>
                         <TableCell className="text-muted-foreground">{episode.title || 'Episode ' + episode.episode}</TableCell>
